@@ -4698,7 +4698,7 @@ void main(){
       if(!b.alive)continue;
       const bomb=b.kind==='bomb',polar=b.kind==='polar';
       if(!b.q&&!bomb&&!polar)continue;
-      const desired=b.h>32?19:bomb?17:scale<.8?15:14;
+      const desired=b.h>80?30:b.h>32?19:bomb?17:scale<.8?15:14;
       if(size!==desired){g.font=fonts[desired];size=desired;}
       g.globalAlpha=.16+.84*intro(b,s);
       label(g,bomb?'✹':polar?'◎':sign(b.q),b.x+b.w*.5,b.y+b.h*.5+.8,b.lca,
@@ -7411,8 +7411,8 @@ function updateCorona(sdt) {
 }
 
 function genMonopole(level, cycle, boost) {
-
-  sphereCluster(CFG.W / 2, 200, -1, 126, 88);
+  const bw = PBW * 5, bh = PBH * 5;
+  State.bricks.push(makeBrick(CFG.W / 2 - bw / 2, 200 - bh / 2, bw, bh, -1, 'normal', 1));
 }
 
 function genQuadrupole(level, cycle, boost) {
