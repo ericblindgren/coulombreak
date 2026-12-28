@@ -4,7 +4,7 @@ An electrostatic brick-breaker featuring Coulomb and polarization forces, with a
 
 **Play it here:** https://ericblindgren.github.io/coulombreak/
 
-Best on a big screen, with sound. There is a version for phones, too.
+Best on a big screen. There is a version for phones, too.
 
 ## Licence
 

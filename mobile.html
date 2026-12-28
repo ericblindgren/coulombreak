@@ -360,6 +360,7 @@ See the LICENSE file (AGPLv3) for details.
     #btnPause[aria-pressed="true"] {
       border-color: var(--accent); color: var(--accent); background: rgba(0, 243, 255, 0.15);
     }
+    #btnSound:not([aria-pressed="true"]) { font-size: 24px; }
     #btnHome.armed, #btnSound[aria-pressed="true"] {
       border-color: var(--danger); color: var(--danger);
       background: rgba(255, 0, 85, 0.14); box-shadow: 0 0 14px rgba(255, 0, 85, 0.5);
@@ -1664,7 +1665,7 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
 #overlayStart.resting[data-way="ranked"] .way[data-way="journey"] { display: none; }
 
 #overlayStart .two-ways .legend { justify-content: center; gap: 8px 30px; margin: 15px 0 5px; text-shadow: 0 1px 4px #010312; }
-.tune { display: grid; grid-template-columns: 1fr 1fr; gap: 0 38px; width: min(700px,100%); }
+.tune { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 38px; width: min(700px,100%); }
 .tune:not(:has(.vol-row + .vol-row)) { grid-template-columns: minmax(0,430px); justify-content: center; }
 #overlayStart .tune .vol-row { gap: 11px; font-size: 10px; }
 #overlayStart .tune .vol-row label { flex: 0 0 auto; }
@@ -1712,6 +1713,10 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
   .two-ways > .ways { grid-column: 1 / -1; }
   #overlayStart .two-ways .legend { gap: 5px 11px; margin: 5px 0 0; font-size: 8.5px; letter-spacing: 0; }
   .tune:not(:has(.vol-row + .vol-row)) { grid-template-columns: 1fr; width: 100%; margin-top: 5px; }
+  /* Two sliders beside the legend: it takes two rows, they share the rest. */
+  .tune:has(.vol-row + .vol-row) { gap: 0 20px; width: 100%; margin-top: 5px; }
+  .two-ways:has(.vol-row + .vol-row) > .legend { display: grid !important; grid-template-columns: auto auto; }
+  #overlayStart .tune .vol-row { gap: 9px; letter-spacing: .08em; }
   #overlayStart .tune .vol-slider { height: 32px; }
   /* The notice takes the corner opposite ABOUT. */
   .big-screen {
@@ -1737,6 +1742,10 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
   .way-place { font-size: 11px; }
   #overlayStart .way :is(#btnStart,#btnJourney) { height: 44px; }
   #overlayStart .two-ways .legend { justify-content: space-between; gap: 7px 22px; margin: 11px 0 0; }
+  /* One slider above the other, both beginning at the same place. */
+  .tune:has(.vol-row + .vol-row) { grid-template-columns: minmax(0,1fr); margin-top: 6px; }
+  #overlayStart .tune .vol-row { margin-block: 0; }
+  #overlayStart .tune .vol-row label { flex-basis: 50px; }
   #overlayStart .ion-stage:has(~ .two-ways) { height: 16.5vh; }
   /* The title leaves the corner to ABOUT. */
   #overlayStart .title-lockup:has(~ .two-ways) { align-self: flex-start; width: calc(100% - 92px); grid-template-columns: 100%; }
@@ -1843,6 +1852,53 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
 }
 
 </style>
+  <style>
+/* phone.css */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Only mobile.html loads this file: title and results on a phone. The desktop pages stay as they are. */
+
+/* The camera of a phone takes room on one side only. Both sides give the same, or nothing is in the middle. */
+#touchControls ~ .wrap :is(#overlayStart,#overlayGO) { padding-inline: max(12px,var(--safe-left,0px),var(--safe-right,0px)); }
+/* A long line below must not push the title aside. */
+#touchControls ~ .wrap :is(#overlayStart,#overlayGO) .title-lockup { grid-template-columns: minmax(0,1fr); }
+
+/* Drawn, not written: every phone has its own idea of how wide this character is. */
+.way-ions svg { display: block; width: 88%; margin: 0 auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 14; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--edge)) drop-shadow(0 0 13px var(--glow)); }
+
+/* The title at the top in the middle, ABOUT at the very bottom. */
+#touchControls ~ .wrap #overlayStart { justify-content: flex-start; }
+#touchControls ~ .wrap #overlayStart .btn-info-corner { position: static; order: 1; flex: none; min-height: 36px; margin: auto 0 0; padding: 0 26px; }
+#touchControls ~ .wrap #overlayStart .credits { margin-bottom: 8px; }
+@media (max-height: 600px) and (min-width: 581px) {
+  #touchControls ~ .wrap #overlayGO:not([data-way="journey"]) .title-lockup { width: max(350px,min(52vw,65vh)); }
+}
+@media (max-height: 480px) and (min-width: 581px) {
+  #touchControls ~ .wrap #overlayStart .title-lockup { width: max(320px,min(46vw,78vh)); }
+  /* Lying down it shares the last line: the names in the middle, ABOUT in the corner. */
+  #touchControls ~ .wrap #overlayStart .btn-info-corner { position: absolute; top: auto; bottom: max(6px,var(--safe-bottom,0px)); right: max(10px,var(--safe-right,0px)); min-height: 30px; padding: 0 14px; }
+  #touchControls ~ .wrap #overlayStart .credits { width: calc(100% - 196px); margin-top: auto; margin-bottom: 0; }
+}
+@media (max-height: 365px) and (min-width: 581px) {
+  #touchControls ~ .wrap #overlayStart .ion-stage { height: 58px; }
+  #touchControls ~ .wrap #overlayGO .ion-stage { height: 62px; }
+}
+@media (max-width: 580px) {
+  #touchControls ~ .wrap #overlayStart .title-lockup { align-self: center; width: min(82vw,340px); }
+  #touchControls ~ .wrap #overlayStart .way { padding-block: 9px 10px; }
+  #touchControls ~ .wrap #overlayStart :is(.way-place,#pName) { height: 34px; margin-block: 7px 6px; }
+  #touchControls ~ .wrap #overlayStart .ion-stage { height: 15.5vh; }
+  #touchControls ~ .wrap #overlayStart .accelerator { width: 116vh; }
+}
+@media (max-width: 580px) and (max-height: 850px) {
+  /* With the address bar there is less room: the two sliders share a line. */
+  #touchControls ~ .wrap #overlayStart .tune { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px; }
+  #touchControls ~ .wrap #overlayStart .tune .vol-row { gap: 7px; }
+  #touchControls ~ .wrap #overlayStart .tune .vol-row label { flex-basis: auto; }
+  #touchControls ~ .wrap #overlayStart .ion-stage { height: 12.5vh; }
+  #touchControls ~ .wrap #overlayStart .accelerator { width: 98vh; }
+}
+
+</style>
   <script>document.documentElement.dataset.cbBoot='loading';</script>
 </head>
 <body>
@@ -1858,7 +1914,7 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
     <button type="button" class="control-btn" id="btnBoost" aria-label="Hold to boost" data-state="ready">BOOST</button>
     <button type="button" class="control-btn" id="btnPause" aria-label="Pause game" aria-pressed="false">| |</button>
     <button type="button" class="control-btn" id="btnHome" aria-label="Return to menu">MENU</button>
-    <button type="button" class="control-btn" id="btnSound" aria-label="Mute sound" aria-pressed="false">SFX</button>
+    <button type="button" class="control-btn" id="btnSound" aria-label="Mute sound" aria-pressed="false">&#9834;</button>
   </div>
 
 <div class="wrap">
@@ -1888,13 +1944,13 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
       <p class="subtitle">Mobile Edition</p>
     </header>
     <button id="btnInfo" class="btn-info-corner">ABOUT</button>
-    <p class="big-screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v13H2zM8 21h8M12 17v4"/></svg>Best on a big screen, with soundtrack</p>
+    <p class="big-screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v13H2zM8 21h8M12 17v4"/></svg>Best on a big screen</p>
 
     <div class="ion-stage" aria-hidden="true"><div class="screen-space"><div class="accelerator"></div></div></div>
     <div class="start-console two-ways">
       <div class="ways">
         <section class="way" data-way="journey" aria-labelledby="journeyTitle">
-          <span class="way-ions" aria-hidden="true">&infin;</span>
+          <span class="way-ions" aria-hidden="true"><svg viewBox="0 0 100 57"><path d="M50 28.5C42 13 35 7 27 7a20 21.5 0 0 0 0 43C35 50 42 44 50 28.5C58 13 65 7 73 7a20 21.5 0 0 1 0 43C65 50 58 44 50 28.5Z"/></svg></span>
           <h2 id="journeyTitle">Journey</h2>
           <p>Unlimited ions, no game over.<br>Your score stays unranked.</p>
           <div class="way-place" id="journeyPlace">Progress is saved in this browser</div>
@@ -1919,6 +1975,12 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
 
       <div class="tune">
       <div class="vol-row">
+        <label for="musicVol">MUSIC</label>
+        <input type="range" id="musicVol" class="vol-slider" min="0" max="100" step="1" value="60"
+               aria-label="Soundtrack volume">
+        <span class="vol-val" id="musicVolVal">60%</span>
+      </div>
+      <div class="vol-row">
         <label for="sfxVol">SFX</label>
         <input type="range" id="sfxVol" class="vol-slider" min="0" max="100" step="1" value="80"
                aria-label="Sound effects volume">
@@ -1931,7 +1993,7 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
       <strong>Concept: Eric B. Lindgren</strong>
       <span>Universidade Federal Fluminense</span>
       <span>ericlindgren@id.uff.br</span>
-      <span>v. 2.5</span>
+      <span>v. 2.6</span>
       <a href="https://www.gnu.org/licenses/agpl-3.0.en.html" target="_blank">AGPLv3</a>
     </div>
   </div>
@@ -2034,6 +2096,445 @@ html[data-cb-boot="ready"] #overlayStart:not(.ion-depart):not(.menu-arrive) > .c
 
 <script>
 const cbArt = key => getComputedStyle(document.documentElement).getPropertyValue('--cb-art-' + key).trim().replace(/^url\(["']?|["']?\)$/g, '');
+</script>
+<script>
+/* playlist.js */
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/* Which piece of music each sector plays: one line per sector, the name of a
+   file in soundtrack/ without .mp3. Nine pieces are ready and take turns, so
+   that every sector has music.
+
+   When a sector gets its own piece: make its two files with prepare-music.sh
+   (soundtrack/ and soundtrack/phone/) and write its name into the line of that
+   sector. Nothing else has to change. */
+(() => {
+  'use strict';
+  window.CoulombreakPlaylist = Object.freeze([
+    /*  1 */ '01-mono',         // MONOPOLE
+    /*  2 */ '02-induct',       // INDUCTION
+    /*  3 */ '03-capac',        // CAPACITOR
+    /*  4 */ '04-dipole',       // DIPOLE
+    /*  5 */ '05-nucleus-a',    // GIANT NUCLEUS
+    /*  6 */ '06-pyramid',      // PYRAMID
+    /*  7 */ '07-quad',         // QUADRUPOLE
+    /*  8 */ '02-induct',       // SCREENING
+    /*  9 */ '03-capac',        // DIELECTRIC INTERFACE
+    /* 10 */ '10-quadboss-a',   // ROTATING QUADRUPOLE
+    /* 11 */ '01-mono',         // FARADAY CAGE
+    /* 12 */ '02-induct',       // OCTOPOLE
+    /* 13 */ '03-capac',        // CASCADE
+    /* 14 */ '04-dipole',       // NONADDITIVE TRIMER
+    /* 15 */ '05-nucleus-a',    // GIANT NUCLEUS
+    /* 16 */ '06-pyramid',      // IMAGE CHARGE
+    /* 17 */ '07-quad',         // HEXADECAPOLE
+    /* 18 */ '02-induct',       // ER CHAINS
+    /* 19 */ '03-capac',        // DIELECTRIC STRATA
+    /* 20 */ '10-quadboss-a',   // ROTATING QUADRUPOLE
+    /* 21 */ '01-mono',         // FORTRESS
+    /* 22 */ '02-induct',       // MINEFIELD
+    /* 23 */ '03-capac',        // CORONA BREAKDOWN
+    /* 24 */ '04-dipole',       // BISPHERICAL GAP
+    /* 25 */ '05-nucleus-a',    // GIANT NUCLEUS
+    /* 26 */ '06-pyramid',      // IONIC CRYSTAL
+    /* 27 */ '07-quad',         // POLARIZATION STORM
+    /* 28 */ '02-induct',       // BASTION
+    /* 29 */ '03-capac',        // ER STORM
+    /* 30 */ '30-expansion',    // MULTIPOLE EXPANSION
+    /* 31 */ '04-dipole',       // PERIODIC BOUNDARY
+    /* 32 */ '06-pyramid',      // CONTACT CHARGING
+    /* 33 */ '01-mono',         // DARK FIELD
+    /* 34 */ '03-capac',        // THIRD LAW
+    /* 35 */ '10-quadboss-a',   // CHARGE CONJUGATE
+    /* 36 */ '02-induct',       // RAYLEIGH LIMIT
+    /* 37 */ '06-pyramid',      // NUCLEATION
+    /* 38 */ '03-capac',        // OPEN CIRCUIT
+    /* 39 */ '07-quad',         // COUPLED CHAMBERS
+    /* 40 */ '30-expansion',    // THE REMAINDER
+    /* 41 */ '02-induct',       // THOUGHT EXPERIMENT
+    /* 42 */ '10-quadboss-a',   // CLOSEST APPROACH
+    /* 43 */ '03-capac',        // REST FRAME
+    /* 44 */ '02-induct',       // TIME DOMAIN
+    /* 45 */ '05-nucleus-a',    // MAXWELL'S DEMON
+    /* 46 */ '03-capac',        // ALTERNATOR
+    /* 47 */ '07-quad',         // SLOW LIGHT
+    /* 48 */ '04-dipole',       // THE ELEMENTS
+    /* 49 */ '01-mono',         // CHLADNI FIGURES
+    /* 50 */ '05-nucleus-a',    // LAPLACE'S DEMON
+    /* 51 */ '04-dipole',       // DOUBLE SLIT
+    /* 52 */ '07-quad',         // MANY WORLDS
+    /* 53 */ '06-pyramid',      // LOOKING GLASS
+    /* 54 */ '05-nucleus-a',    // UNCERTAINTY
+    /* 55 */ '10-quadboss-a',   // SCHRÖDINGER'S CAT
+    /* 56 */ '01-mono',         // LOSCHMIDT ECHO
+    /* 57 */ '02-induct',       // SECOND LAW
+    /* 58 */ '07-quad',         // DOGS AND FLEAS
+    /* 59 */ '02-induct',       // KAERBMOLUOC
+    /* 60 */ '03-capac',        // 23:59:60
+    /* 61 */ '30-expansion'     // HEAT DEATH
+  ]);
+})();
+
+</script>
+<script>
+/* music.js */
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/* ==========================================================================
+   SOUNDTRACK MOD
+   --------------------------------------------------------------------------
+   Streams one looping mp3 per sector from ./soundtrack/, plus five cues.
+   Used by all pages. Entirely separate from AudioSys: no existing sound effect is routed,
+   re-gained or otherwise touched. Shares only the [M] mute flag.
+
+   Track index is CYCLE POSITION, ((level - 1) % CYCLE_LEN) + 1, in step with
+   sectorPos(), so the first level after the last sector replays position 1.
+
+   Missing files fail silent. The game never breaks over a missing mp3.
+
+   mobile.html sets PHONE (see usePhone): smaller files, no data and no battery
+   for music that is turned off, and a tap brings it back after a call. iPhones
+   and iPads ignore the volume of an audio element. There the sound runs
+   through a gain in the audio context of the effects (_route).
+   ========================================================================== */
+const Music = {
+
+  DIR: 'soundtrack/',
+  FADE_OUT: 0.5,          // sector-clear fade, seconds
+  FADE_IN: 0.4,
+  FADE_SWAP: 0.15,        // hard cut-off when a track is replaced outright
+  FADE_OVER: 0.7,         // sector track fading down on death
+  OVER_GAP: 0.6,          // silence before the game-over loop lifts in
+  OVER_WAIT_MAX: 6,       // cap on how long the last-ion cue may hold it off
+  GAMEOVER: 'gameover',   // soundtrack/gameover.mp3, looped
+
+  /* One piece per sector, in play order: see playlist.js. */
+  TRACKS: CoulombreakPlaylist,
+
+  CUE_FILES: ['cue-clear', 'cue-boss', 'cue-expansion', 'cue-ionlost', 'cue-lastion'],
+
+  phone: false,
+  apple: /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1,
+  usePhone() { this.phone = true; this.DIR = 'soundtrack/phone/'; },
+
+  ready: false,
+  vol: 0.6,            // raw slider position, 0..1
+  muted: false,
+  away: false,         // nobody is at the page
+  // A phone would load a piece that it may not play before the first tap.
+  get suspended() { return this.away || this.phone && (!this._tapped || this.muted || !this.vol); },
+  _was: null,
+  wanted: false,       // should music be sounding at all right now
+  slots: null,
+  cur: 0,
+  cues: null,
+  _pending: 0,         // timer for the deferred game-over start
+  _hold: null,         // cue the game-over loop should wait behind
+
+  /* Perceptual curve. A linear amplitude slider buries all its useful
+     travel in the bottom fifth; squaring fixes that for one character. */
+  gain() { return this.muted ? 0 : this.vol * this.vol * (1 - (this.hush || 0)); },
+
+  init() {
+    if (this.ready) return;
+    this.ready = true;
+    // On an iPhone the music keeps to the silent switch, as the effects do.
+    if (this.apple) try { navigator.audioSession.type = 'ambient'; } catch (e) {}
+    if (this.phone) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Coulombreak', artist: 'Eric B. Lindgren' }); } catch (e) {}
+    if (this.TRACKS.length !== CYCLE_LEN) {
+      console.warn('[soundtrack] TRACKS holds ' + this.TRACKS.length +
+                   ' entries but the sector cycle is ' + CYCLE_LEN + ' long.');
+    }
+    this.slots = [this._mk(), this._mk()];
+    this.cues = {};
+    this.CUE_FILES.forEach(n => {
+      const el = document.createElement('audio');
+      el.preload = 'auto';
+      el.src = this.DIR + n + '.mp3';
+      el._ok = false;
+      el.addEventListener('canplaythrough', () => { el._ok = true; });
+      el.addEventListener('error', () => { el._ok = false; });
+      try { el.load(); } catch (e) {}
+      this.cues[n] = el;
+    });
+  },
+
+  _mk() {
+    const el = document.createElement('audio');
+    el.preload = 'none';
+    el.loop = true;
+    el._env = 0;      // 0..1 envelope, multiplied by gain() to get el.volume
+    el._fade = 0;
+    el._live = false;
+    el.addEventListener('error', () => { el._live = false; el._env = 0; });
+    // The lock screen of a phone has a play button, too.
+    if (this.phone) el.addEventListener('play', () => { if (this.suspended) el.pause(); });
+    return el;
+  },
+
+  _apply(el) {
+    if (!el) return;
+    this._level(el, el._env * this.gain());
+  },
+
+  _level(el, v) {
+    v = v < 0 ? 0 : (v > 1 ? 1 : v);
+    if (this.apple && !el._gain) this._route(el);
+    if (el._gain) el._gain.gain.value = v;
+    else try { el.volume = v; } catch (e) {}
+  },
+
+  _route(el) {
+    const ctx = Audio.ctx;
+    if (!ctx || location.protocol === 'file:') return;
+    try {
+      const g = ctx.createGain();
+      ctx.createMediaElementSource(el).connect(g);
+      g.connect(ctx.destination);
+      el._gain = g;
+      el.volume = 1;   // from here on only the gain counts
+    } catch (e) {}
+  },
+
+  _fadeTo(el, to, dur, done) {
+    if (!el) return;
+    if (el._fade) { cancelAnimationFrame(el._fade); el._fade = 0; }
+    const from = el._env;
+    const t0 = performance.now();
+    const ms = Math.max(1, (dur || 0.3) * 1000);
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms);
+      el._env = from + (to - from) * k;
+      this._apply(el);
+      if (k < 1) el._fade = requestAnimationFrame(step);
+      else { el._fade = 0; if (done) done(); }
+    };
+    el._fade = requestAnimationFrame(step);
+  },
+
+  _retire(el, dur) {
+    if (!el || !el._live) return;
+    this._fadeTo(el, 0, dur, () => {
+      el._live = false;
+      try { el.pause(); } catch (e) {}
+    });
+  },
+
+  pos(level) { return ((level - 1) % CYCLE_LEN + CYCLE_LEN) % CYCLE_LEN + 1; },
+
+  src(pos) { return this.DIR + this.TRACKS[(pos - 1) % this.TRACKS.length] + '.mp3'; },
+
+  /* Start the track for a level, fading down whatever was playing. */
+  playForLevel(level) { this._start(this.src(this.pos(level))); },
+
+  /* Game-over screen loop. Retires the sector track, waits a beat, lifts in. */
+  playGameOver() {
+    this.init();
+    this._retire(this.slots[this.cur], this.FADE_OVER);
+    if (this._pending) { clearTimeout(this._pending); this._pending = 0; }
+
+    let gap = this.OVER_GAP;
+    const h = this._hold;
+    this._hold = null;
+    if (h && !h.paused && isFinite(h.duration) && h.duration > 0) {
+      const left = h.duration - h.currentTime + 0.25;
+      gap = Math.min(this.OVER_WAIT_MAX, Math.max(gap, left));
+    }
+
+    this._pending = setTimeout(() => {
+      this._pending = 0;
+      this._start(this.DIR + this.GAMEOVER + '.mp3');
+    }, gap * 1000);
+  },
+
+  _start(url) {
+    this.init();
+    this.wanted = true;
+    if (this._pending) { clearTimeout(this._pending); this._pending = 0; }
+    const cur = this.slots[this.cur];
+
+    /* Already sounding the right file — the menu loop carrying into sector 1,
+       most typically. Let it run on; do not touch currentTime. */
+    if (cur && cur._live && cur.getAttribute('src') === url) {
+      /* _fadeTo cancels any fade already running, so a retire caught in
+         flight (death then RETRY inside the gap) is reversed, not lost. */
+      if (cur._env < 1 || cur._fade) this._fadeTo(cur, 1, this.FADE_IN);
+      cur._held = false;
+      if (!this.suspended && cur.paused) {
+        const pr = cur.play();
+        if (pr && pr.catch) pr.catch(() => {});
+      }
+      return;
+    }
+
+    this._retire(cur, this.FADE_SWAP);
+
+    this.cur = 1 - this.cur;
+    const el = this.slots[this.cur];
+    if (el._fade) { cancelAnimationFrame(el._fade); el._fade = 0; }
+
+    if (el.getAttribute('src') !== url) {
+      el.src = url;
+      // load() asks for the file at once, src alone only when it is to be played.
+      if (!this.phone || !this.suspended) try { el.load(); } catch (e) {}
+    }
+    el.loop = true;
+    el._held = false;
+    try { el.currentTime = 0; } catch (e) {}
+    el._env = 0;
+    this._apply(el);
+    if (this.suspended) { el._live = true; return; }
+    el._live = true;
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    this._fadeTo(el, 1, this.FADE_IN);
+  },
+
+  /* Buffer the next sector's track during the 4 s clear window. */
+  preloadNext(level) {
+    if (!this.ready || this.phone && this.suspended) return;
+    const el = this.slots[1 - this.cur];
+    const url = this.src(this.pos(level + 1));
+    if (el.getAttribute('src') !== url) {
+      el.src = url;
+      try { el.load(); } catch (e) {}
+    }
+  },
+
+  /* Fired from beginClear(): fade the loop out, sound the cue, buffer next. */
+  onSectorClear(level) {
+    this.init();
+    const pos = this.pos(level);
+    this._retire(this.slots[this.cur], this.FADE_OUT);
+    this.playCue(
+      pos === BASE_CYCLE           ? ['cue-expansion', 'cue-boss', 'cue-clear'] :
+      pos % CFG.BOSS_EVERY === 0   ? ['cue-boss', 'cue-clear'] :
+                                     ['cue-clear']
+    );
+    this.preloadNext(level);
+  },
+
+  /* Walks the fallback chain and plays the first cue that actually loaded.
+     Returns true if the event was handled — either a file played, or we are
+     deliberately silent (muted / tab hidden). False means nothing sounded
+     and a caller-supplied fallback should take over. */
+  playCue(chain, hold) {
+    if (!this.cues) return false;
+    if (this.muted || this.suspended) return true;
+    for (let i = 0; i < chain.length; i++) {
+      const el = this.cues[chain[i]];
+      if (el && el._ok) {
+        try { el.currentTime = 0; } catch (e) {}
+        this._level(el, this.gain());
+        const p = el.play();
+        if (p && p.catch) p.catch(() => {});
+        if (hold) this._hold = el;
+        return true;
+      }
+    }
+    return false;
+  },
+
+  /* Ion lost. isLast distinguishes the final ball, which announces the end
+     of the run and holds the game-over loop off until it has finished.
+     If neither mp3 is present, fallback() runs the original synth effect. */
+  onIonLost(isLast, fallback) {
+    this.init();
+    const played = isLast ? this.playCue(['cue-lastion'], true)
+                          : this.playCue(['cue-ionlost']);
+    if (!played && fallback) fallback();
+  },
+
+  /* Bring up the first piece on the welcome screen. Browsers block audio until the
+     page has been interacted with, so if the first attempt is refused we
+     retry on the first pointer or key event and drop the listeners once a
+     play() actually resolves. */
+  _armed: false,
+  _tapped: false,
+  arm(level = 1) {
+    this.init();
+    this.playForLevel(level);
+    if (this._armed) return;
+    this._armed = true;
+
+    // A phone may stop the music at any time, for a call for example. There
+    // the listeners stay, and the next tap brings it back.
+    const on = ['pointerdown', 'keydown', 'touchstart'].concat(this.phone || this.apple ? ['pointerup', 'touchend', 'click'] : []);
+    const drop = () => { if (!this.phone) on.forEach(type => window.removeEventListener(type, kick)); };
+    const kick = e => {
+      if (!this._tapped) { this._tapped = true; this._still(); }
+      if (this.apple && !['pointerdown', 'touchstart'].includes(e.type)) this._unlock();
+      const el = this.slots[this.cur];
+      if (!el || !el._live || el._held || !this.wanted || this.suspended) return;
+      if (!el.paused) { drop(); return; }
+      if (el._env >= 1) { el._env = 0; this._apply(el); }
+      const pr = el.play();
+      if (pr && pr.then) {
+        pr.then(() => { drop(); this._fadeTo(el, 1, this.FADE_IN); }).catch(() => {});
+      } else {
+        drop(); this._fadeTo(el, 1, this.FADE_IN);
+      }
+    };
+    on.forEach(type => window.addEventListener(type, kick));
+  },
+
+  /* An iPhone lets a script start only those audio elements that were loaded or
+     played during a tap. So the first tap opens all of them. */
+  _open: false,
+  _unlock() {
+    if (this._open) return;
+    this._open = true;
+    for (const el of [...this.slots, ...Object.values(this.cues)]) if (el.paused) try { el.load(); } catch (e) {}
+  },
+
+  fadeOutStop(dur) {
+    this.wanted = false;
+    if (this._pending) { clearTimeout(this._pending); this._pending = 0; }
+    if (!this.slots) return;
+    this.slots.forEach(el => this._retire(el, dur || 1.2));
+  },
+
+  stop() { this.fadeOutStop(0.35); },
+
+  setVolume(v) {
+    this.vol = v < 0 ? 0 : (v > 1 ? 1 : v);
+    if (this.slots) this.slots.forEach(el => this._apply(el));
+    this._still();
+  },
+
+  setMuted(m) {
+    this.muted = !!m;
+    if (this.slots) this.slots.forEach(el => this._apply(el));
+    this._still();
+  },
+
+  /* Tab hidden / window blurred: pause rather than mute, so an unattended
+     tab does not silently burn through the track. */
+  setSuspended(s) {
+    this.away = !!s;
+    this._still();
+  },
+
+  _still() {
+    const s = this.suspended;
+    if (s === this._was) return;
+    this._was = s;
+    if (!this.slots) return;
+    if (s) {
+      this.slots.concat(this.phone ? Object.values(this.cues) : []).forEach(el => { try { el.pause(); } catch (e) {} });
+    } else if (this.wanted) {
+      const el = this.slots[this.cur];
+      if (el && el._live && !el._held) {
+        const p = el.play();
+        if (p && p.catch) p.catch(() => {});
+        this._fadeTo(el, 1, this.FADE_IN);   // it may have been started in silence
+      }
+    }
+  }
+};
+
+window.addEventListener('blur', () => Music.setSuspended(true));
+window.addEventListener('focus', () => Music.setSuspended(false));
+document.addEventListener('visibilitychange', () => Music.setSuspended(document.hidden));
+
 </script>
 <script>
 /* late-sectors.js */
@@ -9530,12 +10031,12 @@ const cbArt = key => getComputedStyle(document.documentElement).getPropertyValue
   }
   // The music slows down like a tape, waits, and goes on where it was before.
   const slots = () => typeof Music !== 'undefined' && Music.slots || [];
-  function release() { for (const el of slots()) try { el.playbackRate = 1; } catch (e) {} }
+  function release() { for (const el of slots()) try { el.playbackRate = 1; el._held = false; } catch (e) {} }
   function tape(state, s) {
     const el = slots()[typeof Music !== 'undefined' ? Music.cur : 0]; if (!el || !el._live) return;
     try {
-      if (s.mode === 'back') { if (!el.paused) { s.from = el.currentTime; el.pause(); } }
-      else if (s.from !== undefined) { el.currentTime = Math.max(0, s.from - s.wound); s.from = undefined; const p = el.play(); if (p && p.catch) p.catch(() => {}); }
+      if (s.mode === 'back') { if (!el.paused) { s.from = el.currentTime; el._held = true; el.pause(); } }
+      else if (s.from !== undefined) { el.currentTime = Math.max(0, s.from - s.wound); s.from = undefined; el._held = false; const p = el.play(); if (p && p.catch) p.catch(() => {}); }
       const r = s.mode === 'back' ? 0.25 : clamp(s.rate, 0.25, 1); if (r !== s.speed) { el.preservesPitch = false; el.playbackRate = r; s.speed = r; if (r < 1 && !s.guard) { s.guard = true; guard(state, s); } }
     } catch (e) {}
   }
@@ -23918,6 +24419,8 @@ function bindVolumeSlider(id, key, initial, setVolume) {
   });
   return slider;
 }
+Music.usePhone();
+const musicVol = bindVolumeSlider('musicVol', 'coulombreak_musicvol', 60, v => Music.setVolume(v));
 const sfxVol = bindVolumeSlider('sfxVol', 'coulombreak_sfxvol', SFX_MASTER * 100, v => Audio.setVolume(v));
 
 const CFG = {
@@ -24091,7 +24594,8 @@ function toggleSound() {
   wakeAudio();
   Audio.muted = !Audio.muted;
   Audio.setVolume(Audio.sfxVol);
-  btnSound.textContent = Audio.muted ? 'MUTE' : 'SFX';
+  Music.setMuted(Audio.muted);
+  btnSound.textContent = Audio.muted ? 'MUTE' : '\u266a';
   btnSound.setAttribute('aria-pressed', String(Audio.muted));
   toast(Audio.muted ? 'SOUND OFF' : 'SOUND ON', '#8fa8ff');
 }
@@ -24219,6 +24723,7 @@ function returnToMenu() {
   CoulombreakWorlds.silence(State);
   CoulombreakModes.face();
   refreshPortraitNag();
+  Music.playForLevel(1);
 }
 btnHome.addEventListener('click', e => {
   e.preventDefault();
@@ -24452,7 +24957,7 @@ function resumeFromSettings() {
   State.settingsPause = false;
   setPaused(false);
   overlayStart.classList.add('hidden');
-  sfxVol?.blur();
+  musicVol?.blur(); sfxVol?.blur();
   touchControls.classList.add('show');
   refreshPortraitNag();
 }
@@ -25537,7 +26042,7 @@ function resetPowerups() {
 function startGame() {
   if (State.settingsPause) { resumeFromSettings(); return; }
   if (CoulombreakModes.mode === 'ranked' && !nameIsValid()) { rejectMissingName(); return; }
-  sfxVol?.blur();
+  musicVol?.blur(); sfxVol?.blur();
   goFullscreen();
   disarmHome();
   orientationPaused = false;
@@ -25562,6 +26067,7 @@ function startGame() {
   State.balls = [newBallOnPaddle()];
   CoulombreakGuests.start(State, CYCLE_LEN);
   refreshPortraitNag();
+  Music.playForLevel(startLvl);
 }
 
 function banner(text, sub, dur) {
@@ -25588,6 +26094,7 @@ function beginClear() {
   addScore(500);
   banner('SECTOR CLEAR', '+500 BONUS', 4.0);
   Audio.sfxLevel();
+  Music.onSectorClear(State.level);
   State.lasers = []; State.capsules = [];
   for (let k = 0; k < 46; k++) {
     emitParticle({
@@ -25610,6 +26117,7 @@ function advanceLevel() {
   State.balls = [newBallOnPaddle()];
   State.paddle.w = CFG.PADDLE_W; State.paddle.wideT = 0;
   State.respawnT = 0; State.rallyT = 0;
+  Music.playForLevel(State.level);
 }
 function loseBall(lost) {
   if (State.balls.length > 0) return;
@@ -25619,7 +26127,7 @@ function loseBall(lost) {
   if (sectorPos(State.level) > BASE_CYCLE) CoulombreakLate.fell(State, sectorPos(State.level));
   CoulombreakPad.pulse('lost');
   State.probes = []; State.combo = 0; State.rallyT = 0;
-  Audio.sfxLose();
+  Music.onIonLost(State.lives <= 0, () => Audio.sfxLose());
   State.shakeT = 0.4;
   if (lost) {
     for (let k = 0; k < 22; k++) emitParticle({
@@ -25637,6 +26145,7 @@ function gameOver() {
   releaseAllTouchControls();
   disarmHome();
   State.scene = 'over';
+  Music.playGameOver();
   touchControls.classList.remove('show');
   unlockOrientation();
   refreshPortraitNag();
@@ -27665,6 +28174,7 @@ CoulombreakPad.init({ state: State, input: Input, nameIsValid, launchStuck, fire
 buildLevel(1);
 State.balls = [newBallOnPaddle()];
 loop();
+Music.arm();
 </script>
 </body>
 </html>
